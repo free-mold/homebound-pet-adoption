@@ -1,0 +1,28 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const storage=new Map();
+class Element{constructor(){this.dataset={};this.style={};this.children=[];this.value='';this.selectionStart=0;this._html='';this.classList={add(){},remove(){}};this.map=new Map()}set innerHTML(v){this._html=v}get innerHTML(){return this._html}querySelector(s){if(!this.map.has(s))this.map.set(s,new Element());return this.map.get(s)}querySelectorAll(){return []}append(e){this.children.push(e)}prepend(e){this.children.unshift(e)}cloneNode(){return new Element()}setAttribute(){}addEventListener(){}remove(){}focus(){}setSelectionRange(){}}
+const doc={body:new Element(),nodes:new Map(),querySelector(s){if(!this.nodes.has(s))this.nodes.set(s,new Element());return this.nodes.get(s)},createElement(){return new Element()},addEventListener(){}};
+const pets=Array.from({length:8},(_,i)=>({name:['月牙','麦芽','蛋面','呆呆','布朗尼','马利','阿奇','酷里奥'][i],enName:'Pet',type:i%2?'Dog':'Cat',typeCn:'',sex:'Male',age:'1 岁',img:'image',desc:'介绍'}));
+const ctx={document:doc,window:{},localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},pets,renderPets(){},console,alert(){},confirm(){return true},prompt(){return '审核通过'},crypto:require('node:crypto').webcrypto,Date,Map,Set,Uint32Array};
+let source=fs.readFileSync('归巢志-空间.js','utf8');source=source.replace(/\}\)\(\);\s*$/,`globalThis.testApi={getDb:()=>db,getMain:()=>main,market,admin,account,adoptionAvailability,userManagementRows,editAdoptionPage,editReturnPage,changePasswordPage,reviewPage,followupPage,handleReturnPage,abandonmentRecords,abandonmentDetail,adoptionHistory,setCurrent:u=>{current=u}};})();`);
+vm.runInNewContext(source,ctx);const t=ctx.testApi,db=t.getDb();
+assert.ok(db.users.length>=14);assert.ok(db.applications.length>=15);assert.ok(db.listings.length>=12);assert.ok(db.followups.length>=8);assert.ok(db.returns.length>=5);
+assert.equal(new Set(db.applications.map(x=>x.id)).size,db.applications.length);assert.ok(db.followups.every(x=>db.applications.some(a=>a.id===x.adoptionId)));assert.ok(db.returns.every(x=>db.applications.some(a=>a.id===x.adoptionId)));
+assert.equal(t.adoptionAvailability('呆呆'),'已领养');assert.equal(t.adoptionAvailability('麦芽'),'待交接');assert.ok(t.userManagementRows('林晓').includes('林晓'));assert.ok(!t.userManagementRows('林晓').includes('陈晨'));
+t.setCurrent({name:'管理员',role:'admin',account:'admin'});
+t.admin('applications');assert.match(t.getMain().innerHTML,/data-audit=/);assert.doesNotMatch(t.getMain().innerHTML,/data-status="审核未通过"/);
+t.admin('adoptionRecords');assert.match(t.getMain().innerHTML,/data-status="审核未通过"/);assert.doesNotMatch(t.getMain().innerHTML,/data-audit=/);
+t.admin('listings');assert.match(t.getMain().innerHTML,/data-listing=/);assert.doesNotMatch(t.getMain().innerHTML,/data-status="审核未通过"/);
+t.admin('petRecords');assert.match(t.getMain().innerHTML,/data-status="审核未通过"/);assert.doesNotMatch(t.getMain().innerHTML,/data-listing=/);
+for(const tab of ['users','applications','adoptionRecords','listings','petRecords','handover','followups','returns'])t.admin(tab);t.market();
+t.setCurrent({name:'林晓',role:'user',account:'13800000001'});for(const tab of ['adoptions','listings','followups','returns','profile'])t.account(tab);
+t.editAdoptionPage(80101);assert.match(t.getMain().innerHTML,/修改领养申请/);assert.match(t.getMain().innerHTML,/edit-description/);
+t.editReturnPage(80401);assert.match(t.getMain().innerHTML,/修改弃养申请/);assert.match(t.getMain().innerHTML,/edit-reason/);
+t.changePasswordPage();assert.match(t.getMain().innerHTML,/确认新密码/);
+t.setCurrent({name:'管理员',role:'admin',account:'admin'});t.reviewPage('pet',80201,'审核未通过');assert.match(t.getMain().innerHTML,/审核宠物信息/);assert.match(t.getMain().innerHTML,/review-opinion/);
+t.reviewPage('adoption',80101,'审核通过');assert.match(t.getMain().innerHTML,/审核领养申请/);t.followupPage(80301,true);assert.match(t.getMain().innerHTML,/修改回访记录/);t.handleReturnPage(80401,'处理中');assert.match(t.getMain().innerHTML,/处理弃养申请/);
+t.admin('returnManage');assert.match(t.getMain().innerHTML,/管理弃养信息/);t.admin('returnSearch');assert.match(t.getMain().innerHTML,/查询弃养信息/);t.abandonmentRecords('search','奶盖','待处理');assert.match(t.getMain().innerHTML,/奶盖/);assert.doesNotMatch(t.getMain().innerHTML,/家庭成员过敏/);t.abandonmentDetail(80401,'manage','','all','admin');assert.match(t.getMain().innerHTML,/弃养申请详情/);
+t.setCurrent({name:'林晓',role:'user',account:'13800000001'});t.abandonmentRecords('search','','all','user');assert.match(t.getMain().innerHTML,/呆呆/);assert.doesNotMatch(t.getMain().innerHTML,/家庭成员过敏/);
+t.adoptionHistory('呆呆',()=>{});assert.match(t.getMain().innerHTML,/宠物领养历史/);assert.match(t.getMain().innerHTML,/视频回访/);t.adoptionHistory('阿奇',()=>{});assert.match(t.getMain().innerHTML,/暂无与你相关的领养记录/);t.setCurrent({name:'管理员',role:'admin',account:'admin'});t.adoptionHistory('阿奇',()=>{});assert.match(t.getMain().innerHTML,/领养申请/);assert.doesNotMatch(t.getMain().innerHTML,/暂无该宠物的领养记录/);
+assert.doesNotMatch(source,/\bprompt\s*\(/);
+console.log('基础检查通过：案例关系、管理模块、个人事务和领养状态。');

@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>归巢志 Homebound — 城市流浪动物领养与救助平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- 站酷快乐体(艺术标题) + 思源黑体(舒展通透正文与UI) + Plus Jakarta Sans(数字) -->
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=ZCOOL+KuaiLe&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            forestDark: '#0B2822',   // 深邃森林墨绿主背景
+            forestMid: '#123830',    // 次级深绿
+            oat: '#F3EFE6',          // 暖燕麦白浅色区块与浮层
+            limePop: '#96DE77',      // 活力荧光嫩绿强调色
+            inkDark: '#0B2822',      // 浅底深绿文字
+            inkBody: '#364944',      // 正文说明色
+            tagPink: '#F6D7C3',      // 女孩暖粉胶囊
+            tagMint: '#D2EED0',      // 男孩浅绿胶囊
+            tagPill: '#EAE5DA',      // 年龄/体重中性胶囊
+          },
+          fontFamily: {
+            art: ['"ZCOOL KuaiLe"', '"PingFang SC"', 'cursive', 'sans-serif'],
+            sans: ['"Noto Sans SC"', '"PingFang SC"', '"Microsoft YaHei"', 'sans-serif'],
+            num: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F3EFE6;
+      color: #0B2822;
+      -webkit-font-smoothing: antialiased;
+    }
+    .art-title {
+      letter-spacing: 0.06em;
+      line-height: 1.35;
+    }
+    .pet-img {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .pet-card:hover .pet-img {
+      transform: scale(1.04);
+    }
+  </style>
+  <link rel="stylesheet" href="归巢志-空间.css">
+</head>
+<body class="font-sans selection:bg-limePop selection:text-forestDark">
+
+  <!-- ==================== 1. 深绿主画布：顶部导航 + 首屏 + 5列错落照片墙 ==================== -->
+  <section class="bg-forestDark text-oat rounded-b-[32px] md:rounded-b-[44px] pb-14 md:pb-20 overflow-hidden relative">
+    <!-- 顶部导航栏 -->
+    <header class="max-w-7xl mx-auto px-6 md:px-10 pt-6 pb-4 flex items-center justify-between">
+      <a href="#" class="flex items-baseline gap-2.5">
+        <span class="font-art text-2xl md:text-3xl tracking-wider text-white">归巢志</span>
+        <span class="text-xs font-num font-semibold tracking-widest text-limePop/90 uppercase">Homebound</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-oat/85">
+        <a href="#friends" class="hover:text-limePop transition-colors">寻找伙伴</a>
+        <a href="#results" class="hover:text-limePop transition-colors">救助成果</a>
+        <a href="#stories" class="hover:text-limePop transition-colors">回家故事</a>
+      </nav>
+
+      <a href="#friends" class="border border-oat/35 text-oat text-xs md:text-sm font-medium px-4 py-2 rounded-full hover:bg-limePop hover:text-forestDark hover:border-limePop transition-all">
+        支持救助计划
+      </a>
+    </header>
+
+    <!-- 首屏居中艺术大标题与手绘涂鸦环绕 -->
+    <div class="max-w-5xl mx-auto px-6 pt-12 md:pt-16 pb-14 md:pb-20 text-center relative">
+      <!-- 手绘小花 (右上) -->
+      <svg class="hidden sm:block w-11 h-11 text-limePop absolute top-4 right-12 md:right-24 opacity-90" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="24" cy="11" r="5"/>
+        <circle cx="35" cy="19" r="5"/>
+        <circle cx="31" cy="32" r="5"/>
+        <circle cx="17" cy="32" r="5"/>
+        <circle cx="13" cy="19" r="5"/>
+        <circle cx="24" cy="23" r="4"/>
+      </svg>
+
+      <!-- 手绘螺旋线 (左上) -->
+      <svg class="hidden sm:block w-14 h-14 text-limePop absolute top-6 left-8 md:left-20 opacity-90" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+        <path d="M12 46C14 24 34 12 48 22C56 28 52 40 42 40C34 40 32 32 38 28"/>
+      </svg>
+
+      <!-- 手绘小骨头 (左下) -->
+      <svg class="hidden sm:block w-12 h-12 text-limePop absolute bottom-6 left-10 md:left-24 -rotate-12 opacity-90" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 11C13 5 5 6 5 12C5 15 7 16 9 16C7 16 5 17 5 20C5 26 13 27 16 21H48C51 27 59 26 59 20C59 17 57 16 55 16C57 16 59 15 59 12C59 6 51 5 48 11H16Z"/>
+      </svg>
+
+      <!-- 手绘螺旋箭头 (右下) -->
+      <svg class="hidden sm:block w-14 h-14 text-limePop absolute bottom-4 right-8 md:right-20 opacity-90" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M22 14C38 14 48 24 46 36C44 45 34 46 31 39C29 34 35 30 40 34L36 52"/>
+        <path d="M30 47L36 53L43 48"/>
+      </svg>
+
+      <h1 class="font-art art-title text-3xl sm:text-5xl md:text-[54px] text-white">
+        我们帮流浪的小生命<br/>
+        找回<span class="text-limePop relative inline-block px-1">体面而温暖的家
+          <svg class="w-full h-3 text-limePop/80 absolute -bottom-1.5 left-0" viewBox="0 0 220 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <path d="M4 8C45 2 90 11 135 5C175 1 198 9 216 6"/>
+          </svg>
+        </span>
+      </h1>
+
+      <p class="mt-7 max-w-xl mx-auto text-sm md:text-base text-oat/85 leading-[1.95] tracking-[0.03em]">
+        在这里认识等待领养的伙伴，了解它们的故事，认真准备迎接一位新的家人。
+      </p>
+
+      <div class="mt-9 flex flex-wrap justify-center gap-4">
+        <a href="#friends" class="inline-block bg-oat text-forestDark font-bold text-sm px-8 py-3.5 rounded-full hover:bg-limePop transition-colors">
+          浏览待领养伙伴
+        </a>
+        <a href="#results" class="inline-block border border-oat/35 text-oat font-medium text-sm px-7 py-3.5 rounded-full hover:border-oat transition-colors">
+          查看救助成果
+        </a>
+      </div>
+    </div>
+
+    <!-- 5列高低错落圆角照片瀑布墙 -->
+    <div class="max-w-7xl mx-auto px-4 md:px-8 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-5 items-end">
+      <div class="space-y-4">
+        <div class="rounded-2xl overflow-hidden aspect-[3/4] bg-forestMid">
+          <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=600&q=80" alt="小狗" class="w-full h-full object-cover"/>
+        </div>
+        <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-forestMid">
+          <img src="https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=600&q=80" alt="橘猫" class="w-full h-full object-cover"/>
+        </div>
+      </div>
+
+      <div class="space-y-4 lg:translate-y-6">
+        <div class="rounded-2xl overflow-hidden aspect-[4/5] bg-forestMid">
+          <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=600&q=80" alt="棕毛小狗" class="w-full h-full object-cover"/>
+        </div>
+        <div class="rounded-2xl overflow-hidden aspect-[4/5] bg-forestMid">
+          <img src="https://images.unsplash.com/photo-1561948955-570b270e7c36?auto=format&fit=crop&w=600&q=80" alt="奶牛猫" class="w-full h-full object-cover"/>
+        </div>
+      </div>
+
+      <div class="space-y-4 lg:translate-y-10">
+        <div class="rounded-2xl overflow-hidden aspect-[4/5] bg-forestMid">
+          <img src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?auto=format&fit=crop&w=600&q=80" alt="白色小狗" class="w-full h-full object-cover"/>
+        </div>
+        <div class="rounded-2xl overflow-hidden aspect-[4/4] bg-forestMid">
+          <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=600&q=80" alt="黑毛长毛犬" class="w-full h-full object-cover"/>
+        </div>
+      </div>
+
+      <div class="space-y-4 lg:translate-y-5">
+        <div class="rounded-2xl overflow-hidden aspect-[4/5] bg-forestMid">
+          <img src="https://images.unsplash.com/photo-1591160690555-5debfba289f0?auto=format&fit=crop&w=600&q=80" alt="小黑狗" class="w-full h-full object-cover"/>
+        </div>
+        <div class="rounded-2xl overflow-hidden aspect-[4/5] bg-forestMid">
+          <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=600&q=80" alt="狸花猫" class="w-full h-full object-cover"/>
+        </div>
+      </div>
+
+      <div class="hidden lg:block space-y-4">
+        <div class="rounded-2xl overflow-hidden aspect-[3/4] bg-forestMid">
+          <img src="https://images.unsplash.com/photo-1519052537078-e6302a4968d4?auto=format&fit=crop&w=600&q=80" alt="仰望小猫" class="w-full h-full object-cover"/>
+        </div>
+        <div class="rounded-2xl overflow-hidden aspect-[4/3] bg-forestMid">
+          <img src="https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&w=600&q=80" alt="棕色大狗" class="w-full h-full object-cover"/>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 2. 手绘小狗插画 + 舒展通透使命宣言 ==================== -->
+  <section class="max-w-7xl mx-auto px-6 md:px-10 py-16 md:py-24">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center mb-16">
+      <!-- 左侧单线手绘小狗插画 -->
+      <div class="lg:col-span-5 flex justify-center">
+        <svg class="w-64 h-52 text-forestDark" viewBox="0 0 280 220" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M195 105C218 85 245 92 246 112C247 126 232 132 225 124C220 118 226 110 233 114"/>
+          <circle cx="152" cy="76" r="10"/>
+          <path d="M145 71L159 81M158 70L146 82"/>
+          <path d="M68 166C52 152 54 122 82 108C104 97 128 96 142 82C150 74 166 74 172 84C176 91 170 100 158 102C162 118 156 138 140 148L152 184H134L124 156L96 160L84 188H66L76 164"/>
+          <path d="M144 76C136 62 142 46 154 50C160 52 158 66 152 74"/>
+          <path d="M62 134C42 126 32 108 38 94C42 86 50 92 48 104"/>
+          <path d="M84 124C92 116 106 120 104 132C102 142 86 140 84 124Z" fill="currentColor"/>
+          <circle cx="122" cy="128" r="6" fill="currentColor"/>
+          <path d="M148 56C152 52 158 55 156 62C154 66 147 62 148 56Z" fill="currentColor"/>
+        </svg>
+      </div>
+
+      <!-- 右侧：放大字距与行高，去掉拥挤感 -->
+      <div class="lg:col-span-7">
+        <span class="font-art text-base tracking-[0.12em] text-forestDark/65 block mb-4">
+          HOMEBOUND · 归巢初心
+        </span>
+        <h2 class="text-xl sm:text-2xl md:text-[26px] font-medium leading-[2.05] tracking-[0.04em] text-forestDark">
+          归巢志连接希望领养宠物的家庭与等待被看见的小生命。通过清晰的宠物档案、领养申请和后续回访，让每一次相遇都有更认真的开始。
+        </h2>
+      </div>
+    </div>
+
+    <!-- 三栏说明 + 轻微波浪分隔线 -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+      <div>
+        <h3 class="font-art text-xl text-forestDark mb-2 tracking-wide">平台核心使命</h3>
+        <svg class="w-36 h-3 text-forestDark mb-4" viewBox="0 0 180 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M2 6C22 2 42 10 62 6C82 2 102 10 122 6C142 2 162 10 178 6"/>
+        </svg>
+        <p class="text-sm text-inkBody leading-[1.95] tracking-[0.02em]">
+          推动科学领养替代购买，连接医疗绝育支持与公众科普倡导，让每一份善意都能转化为可追踪的生命改善。
+        </p>
+      </div>
+
+      <div>
+        <h3 class="font-art text-xl text-forestDark mb-2 tracking-wide">面向谁而建</h3>
+        <svg class="w-36 h-3 text-forestDark mb-4" viewBox="0 0 180 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M2 6C24 10 46 2 68 6C90 10 112 2 134 6C156 10 170 4 178 6"/>
+        </svg>
+        <p class="text-sm text-inkBody leading-[1.95] tracking-[0.02em]">
+          服务于准备迎接新成员的准领养家庭、一线寄养志愿者，以及希望持续关注救助资金与动物动态的公益支持者。
+        </p>
+      </div>
+
+      <div>
+        <h3 class="font-art text-xl text-forestDark mb-2 tracking-wide">我们的设计原则</h3>
+        <svg class="w-36 h-3 text-forestDark mb-4" viewBox="0 0 180 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M2 6C20 9 38 3 56 6C74 9 92 3 110 6C128 9 150 3 178 6"/>
+        </svg>
+        <ul class="text-sm text-inkBody leading-[1.95] tracking-[0.02em] space-y-1.5">
+          <li>· 领养筛选清晰直观，减少繁琐填表焦虑</li>
+          <li>· 如实展示已核实的宠物健康信息</li>
+          <li>· 用真实日常故事与生活照展现每只宠物的独特性格</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. 跨层叠拼数据看板 (保留双犬原图，调整焦点与高度避免遮脸) ==================== -->
+  <section id="results" class="max-w-7xl mx-auto px-6 md:px-10 pb-20">
+    <div class="rounded-3xl overflow-hidden bg-oat">
+      <div class="relative h-72 sm:h-96 md:h-[440px] w-full">
+        <img
+          src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=1400&q=85"
+          alt="快乐奔跑的救助犬"
+          class="w-full h-full object-cover object-[50%_12%]"
+        />
+        <span class="absolute top-5 left-6 bg-forestDark/75 backdrop-blur-sm text-oat px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wider">
+          救助成果 · OUR RESULTS
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 items-start">
+        <div class="md:col-span-4 bg-limePop p-7 sm:p-8 rounded-b-3xl md:rounded-bl-3xl md:rounded-br-3xl relative">
+          <div class="flex items-center justify-between mb-6">
+            <h4 class="font-art text-xl text-forestDark tracking-wide">成功进入新家</h4>
+            <span class="text-xs font-bold bg-forestDark/10 text-forestDark px-2.5 py-1 rounded-full">已结案领养</span>
+          </div>
+
+          <div class="border-t border-forestDark/25 pt-5 flex items-center gap-5">
+            <span class="font-num text-5xl sm:text-6xl font-extrabold text-forestDark leading-none shrink-0">48</span>
+            <p class="text-sm text-forestDark/90 leading-relaxed">
+              只毛孩子已通过家庭评估并顺利融入温暖新家。
+            </p>
+          </div>
+
+          <svg class="hidden md:block w-14 h-16 text-forestDark absolute -bottom-8 right-6 z-10" viewBox="0 0 80 100" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10 95C8 65 24 45 42 52C54 57 52 72 40 72C32 72 32 60 40 56C54 48 64 25 68 4"/>
+          </svg>
+        </div>
+
+        <div class="md:col-span-8 grid grid-cols-1 sm:grid-cols-2">
+          <div class="bg-forestDark text-oat p-7 sm:p-8 relative sm:rounded-tl-2xl result-offset">
+            <svg class="w-11 h-6 text-oat absolute -top-3 right-6 rotate-12" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M16 11C13 5 5 6 5 12C5 15 7 16 9 16C7 16 5 17 5 20C5 26 13 27 16 21H48C51 27 59 26 59 20C59 17 57 16 55 16C57 16 59 15 59 12C59 6 51 5 48 11H16Z"/>
+            </svg>
+            <h4 class="font-art text-xl tracking-wide mb-6">累计救助流浪动物</h4>
+            <div class="border-t border-oat/25 pt-5 flex items-center gap-5">
+              <span class="font-num text-5xl sm:text-6xl font-extrabold text-white leading-none shrink-0">68</span>
+              <p class="text-sm text-oat/85 leading-relaxed">
+                只流浪猫狗自项目成立以来获得安全庇护与照料。
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-oat text-forestDark p-7 sm:p-8 sm:rounded-tr-2xl result-offset border-t sm:border-t-0 border-forestDark/10">
+            <h4 class="font-art text-xl tracking-wide mb-6">科学绝育支持</h4>
+            <div class="border-t border-forestDark/25 pt-5 flex items-center gap-5">
+              <span class="font-num text-5xl sm:text-6xl font-extrabold text-forestDark leading-none shrink-0">80</span>
+              <p class="text-sm text-inkBody leading-relaxed">
+                例规范绝育手术，从源头减少城市流浪动物无序繁殖。
+              </p>
+            </div>
+          </div>
+
+          <div class="hidden sm:block bg-oat"></div>
+
+          <div class="bg-forestDark text-oat p-7 sm:p-8 rounded-b-3xl sm:rounded-bl-none sm:rounded-br-3xl">
+            <h4 class="font-art text-xl tracking-wide mb-6">专业医疗与免疫</h4>
+            <div class="border-t border-oat/25 pt-5 flex items-center gap-5">
+              <span class="font-num text-5xl sm:text-6xl font-extrabold text-white leading-none shrink-0">208</span>
+              <p class="text-sm text-oat/85 leading-relaxed">
+                次全面体检、核心疫苗接种及伤病康复治疗记录。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 4. 深绿宠物卡片网格 ==================== -->
+  <section id="friends" class="bg-forestDark text-oat rounded-[32px] md:rounded-[44px] py-16 md:py-24 px-6 md:px-10">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-8">
+        <span class="text-xs tracking-[0.22em] text-limePop/90 font-semibold block mb-2">待领养档案 · FIND A FRIEND</span>
+        <h2 class="font-art art-title text-3xl sm:text-4xl md:text-5xl text-white">
+          遇见你的下一位家人
+        </h2>
+      </div>
+
+      <div class="flex flex-wrap justify-center gap-2.5 mb-10 text-xs font-semibold">
+        <button onclick="filterPets('all')" id="btn-all" class="filter-btn bg-limePop text-forestDark px-4 py-2 rounded-full transition-colors">
+          全部伙伴 (8)
+        </button>
+        <button onclick="filterPets('Cat')" id="btn-Cat" class="filter-btn bg-forestMid text-oat/85 hover:text-white px-4 py-2 rounded-full transition-colors">
+          🐱 猫咪档案
+        </button>
+        <button onclick="filterPets('Dog')" id="btn-Dog" class="filter-btn bg-forestMid text-oat/85 hover:text-white px-4 py-2 rounded-full transition-colors">
+          🐶 狗狗档案
+        </button>
+        <button onclick="filterPets('Female')" id="btn-Female" class="filter-btn bg-forestMid text-oat/85 hover:text-white px-4 py-2 rounded-full transition-colors">
+          ♀ 女孩
+        </button>
+        <button onclick="filterPets('Male')" id="btn-Male" class="filter-btn bg-forestMid text-oat/85 hover:text-white px-4 py-2 rounded-full transition-colors">
+          ♂ 男孩
+        </button>
+      </div>
+
+      <div id="petGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+
+      <div class="mt-12 text-center">
+        <button id="open-market" class="inline-flex items-center gap-2 text-sm font-semibold text-oat hover:text-limePop transition-colors">
+          <span class="text-limePop">🐾</span>
+          <span>查看全部待领养毛孩子 →</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. 领养成功故事拼贴区 ==================== -->
+  <section id="stories" class="max-w-7xl mx-auto px-6 md:px-10 py-16 md:py-24">
+    <div class="bg-forestDark rounded-[32px] md:rounded-[40px] p-6 sm:p-8 md:p-10 relative overflow-hidden">
+      <svg class="hidden md:block w-24 h-14 text-limePop absolute top-14 right-72 opacity-85" viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M8 58C35 20 75 12 96 28"/>
+        <circle cx="102" cy="33" r="10"/>
+        <path d="M96 26C101 31 102 37 98 42"/>
+      </svg>
+
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <span class="text-xs tracking-widest text-oat/70 block mb-1">回家故事 · JOURNEY TO HOME</span>
+          <h2 class="font-art art-title text-3xl sm:text-4xl text-limePop">
+            它们的回家日记
+          </h2>
+        </div>
+        <a href="#friends" class="text-xs sm:text-sm font-medium text-oat hover:text-limePop transition-colors">
+          浏览全部回访故事 →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <div class="lg:col-span-7 bg-oat text-forestDark rounded-2xl p-6 sm:p-7 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
+          <div class="md:col-span-5 flex flex-col justify-between h-full">
+            <div>
+              <h3 class="font-art text-2xl tracking-wide mb-3">
+                小星的回家之旅
+              </h3>
+              <p class="text-xs text-inkBody leading-[1.9] mb-5">
+                初遇小星时，它正蜷缩在雨夜的街角发抖，对所有靠近都充满戒备。回到救助站后，志愿者每天轻声陪伴喂食，它才一点点放下防备、露出肚皮。如今它已经在新的客厅里拥有了专属阳光角落。
+              </p>
+            </div>
+            <div>
+              <a href="#friends" class="inline-block bg-forestDark text-oat text-xs font-semibold px-4 py-2.5 rounded-full hover:bg-limePop hover:text-forestDark transition-colors">
+                阅读完整故事 →
+              </a>
+            </div>
+          </div>
+
+          <div class="md:col-span-7 grid grid-cols-2 gap-3 h-full">
+            <div class="rounded-xl overflow-hidden aspect-[3/4] md:aspect-auto md:h-full">
+              <img src="https://images.unsplash.com/photo-1587300003388-59208cc962cb?auto=format&fit=crop&w=600&q=80" alt="小星近照" class="w-full h-full object-cover"/>
+            </div>
+            <div class="flex flex-col gap-3">
+              <div class="rounded-xl overflow-hidden flex-1 min-h-[110px]">
+                <img src="https://images.unsplash.com/photo-1601758228041-f3b2795255f1?auto=format&fit=crop&w=600&q=80" alt="与领养人互动" class="w-full h-full object-cover"/>
+              </div>
+              <div class="rounded-xl overflow-hidden flex-1 min-h-[110px]">
+                <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=600&q=80" alt="户外散步" class="w-full h-full object-cover"/>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-limePop text-forestDark rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+          <div>
+            <h3 class="font-art text-2xl tracking-wide mb-3">
+              库珀的第二次机会
+            </h3>
+            <p class="text-xs text-forestDark/90 leading-[1.9] mb-5">
+              成年后的库珀刚来时总是安静地趴在角落，眼神里藏着故事。虽然不像幼犬那样活泼好动，但它沉稳体贴的性格最终打动了一位喜欢阅读的独居设计师，成了彼此最默契的室友……
+            </p>
+            <a href="#friends" class="inline-block bg-forestDark text-oat text-xs font-semibold px-4 py-2.5 rounded-full hover:bg-oat hover:text-forestDark transition-colors mb-5">
+              阅读完整故事 →
+            </a>
+          </div>
+
+          <div class="rounded-xl overflow-hidden h-44 w-full">
+            <img src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=800&q=80" alt="库珀新生活" class="w-full h-full object-cover"/>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="max-w-7xl mx-auto px-6 md:px-10 pb-10 text-xs text-inkBody flex flex-col sm:flex-row justify-between items-center gap-4">
+    <div class="font-bold text-forestDark">归巢志 Homebound · 城市伴侣动物领养与救助管理系统</div>
+    <div>领养代替购买 · 科学绝育 · 终身负责</div>
+  </footer>
+
+  <!-- 宠物详细档案与领养申请弹窗 -->
+  <div id="petModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center p-4 z-50">
+    <div class="bg-oat text-forestDark max-w-md w-full rounded-3xl p-6 relative shadow-2xl">
+      <button onclick="closeModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-tagPill text-forestDark font-bold flex items-center justify-center hover:bg-forestDark hover:text-oat transition-colors">
+        ✕
+      </button>
+      <img id="modalImg" src="" alt="" class="w-full h-56 object-cover rounded-2xl mb-4"/>
+      <div class="flex items-center justify-between mb-2">
+        <h3 id="modalName" class="font-art text-2xl tracking-wide"></h3>
+        <span id="modalSpecies" class="text-xs font-semibold px-3 py-1 rounded-full bg-tagPill"></span>
+      </div>
+      <div id="modalTags" class="flex gap-2 mb-3 text-xs font-semibold"></div>
+      <p id="modalDesc" class="text-sm text-inkBody mb-5 leading-[1.85]"></p>
+      <button onclick="alert('领养意向已提交！归巢志工作人员将在 24 小时内与您联系安排线下见面。'); closeModal();" class="w-full bg-forestDark text-limePop font-bold py-3.5 rounded-full hover:bg-forestMid transition-colors">
+        申请领养并预约见面
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const pets = [
+      {
+        name: '月牙',
+        enName: 'Yueya',
+        type: 'Cat',
+        typeCn: '猫咪',
+        sex: 'Female',
+        age: '待确认',
+        weight: '待确认',
+        desc: '性格、健康状况与领养条件请查看完整档案并进一步核实。',
+        img: 'https://images.pexels.com/photos/1754887/pexels-photo-1754887.jpeg?auto=compress&cs=tinysrgb&w=800'
+      },
+      {
+        name: '麦芽',
+        enName: 'Maiya',
+        type: 'Dog',
+        typeCn: '边境牧羊犬',
+        sex: 'Male',
+        age: '待确认',
+        weight: '待确认',
+        desc: '性格、健康状况与领养条件请查看完整档案并进一步核实。',
+        img: 'https://images.pexels.com/photos/22805774/pexels-photo-22805774.jpeg?auto=compress&cs=tinysrgb&w=800'
+      },
+      {
+        name: '蛋面',
+        enName: 'Danmian',
+        type: 'Dog',
+        typeCn: '可卡布',
+        sex: 'Female',
+        age: '待确认',
+        weight: '待确认',
+        desc: '性格、健康状况与领养条件请查看完整档案并进一步核实。',
+        img: 'https://images.pexels.com/photos/7100400/pexels-photo-7100400.jpeg?auto=compress&cs=tinysrgb&w=800'
+      },
+      {
+        name: '呆呆',
+        enName: 'Daidai',
+        type: 'Dog',
+        typeCn: '萨摩耶',
+        sex: 'Male',
+        age: '待确认',
+        weight: '待确认',
+        desc: '性格、健康状况与领养条件请查看完整档案并进一步核实。',
+        img: 'https://images.pexels.com/photos/20590263/pexels-photo-20590263.jpeg?auto=compress&cs=tinysrgb&w=800'
+      },
+      {
+        name: '布朗尼',
+        enName: 'Brownie',
+        type: 'Dog',
+        typeCn: '狗狗',
+        sex: 'Male',
+        age: '5 岁',
+        weight: '11 kg',
+        desc: '性格温和的“大暖男”，不护食、不拆家，与其他狗狗也能友好相处，适合多宠家庭。',
+        img: 'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        name: '马利',
+        enName: 'Marley',
+        type: 'Dog',
+        typeCn: '狗狗',
+        sex: 'Female',
+        age: '5 岁',
+        weight: '15 kg',
+        desc: '笑容极具感染力的金毛混血女孩，喜欢接球游戏，每天只需要早晚各一次愉快的公园散步。',
+        img: 'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        name: '阿奇',
+        enName: 'Archi',
+        type: 'Cat',
+        typeCn: '猫咪',
+        sex: 'Male',
+        age: '4 岁',
+        weight: '4 kg',
+        desc: '胃口极好的橘白猫，性格憨厚随和，随便撸都不生气，已绝育且疫苗齐全。',
+        img: 'https://images.unsplash.com/photo-1574158622682-e40e69881006?auto=format&fit=crop&w=700&q=80'
+      },
+      {
+        name: '酷里奥',
+        enName: 'Coolio',
+        type: 'Dog',
+        typeCn: '狗狗',
+        sex: 'Male',
+        age: '8 岁',
+        weight: '19 kg',
+        desc: '稳重懂事的资深绅士，作息规律、安静陪伴，希望寻找一个能安享晚年的温暖家庭。',
+        img: 'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=700&q=80'
+      }
+    ];
+
+    const speciesIcon = (type) => type === 'Cat'
+      ? `<svg class="w-4 h-4 inline mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 9L4 4l5 3h6l5-3-1 5c1.5 1.8 2 4 2 6 0 4-3.5 6-8 6s-8-2-8-6c0-2 .5-4.2 2-6z"/><circle cx="9.5" cy="13.5" r="1" fill="currentColor"/><circle cx="14.5" cy="13.5" r="1" fill="currentColor"/><path d="M10.5 17c1 .8 2 .8 3 0"/></svg>`
+      : `<svg class="w-4 h-4 inline mr-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8l3-3 2 3h6l2-3 3 3-1.5 6c0 4-2.5 6.5-6.5 6.5S5.5 18 5.5 14L4 8z"/><circle cx="9.5" cy="12.5" r="1" fill="currentColor"/><circle cx="14.5" cy="12.5" r="1" fill="currentColor"/><path d="M10.5 16h3"/></svg>`;
+
+    const sexBadge = (sex) => sex === 'Female'
+      ? `<span class="bg-tagPink text-forestDark px-2.5 py-1 rounded-full">♀ 女孩</span>`
+      : `<span class="bg-tagMint text-forestDark px-2.5 py-1 rounded-full">♂ 男孩</span>`;
+
+    function renderPets(list) {
+      const gridEl = document.getElementById('petGrid');
+      gridEl.innerHTML = list.map((pet) => {
+        const originalIdx = pets.indexOf(pet);
+        return `
+          <article onclick="openModal(${originalIdx})" class="pet-card cursor-pointer rounded-2xl overflow-hidden relative aspect-[4/3.6] bg-forestMid select-none">
+            <img src="${pet.img}" alt="${pet.name}" class="pet-img w-full h-full object-cover"/>
+            <div class="absolute inset-x-2.5 bottom-2.5 bg-oat text-forestDark rounded-xl px-3.5 py-2.5 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-baseline gap-1.5">
+                  <h3 class="font-art text-lg leading-none tracking-wide">${pet.name}</h3>
+                  <span class="font-num text-[11px] font-semibold text-inkBody/70">${pet.enName}</span>
+                </div>
+                <span class="text-xs font-semibold text-forestDark flex items-center">
+                  ${speciesIcon(pet.type)}${pet.typeCn}
+                </span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px] font-semibold font-num">
+                ${sexBadge(pet.sex)}
+                <span class="bg-tagPill text-forestDark px-2.5 py-1 rounded-full">${pet.age}</span>
+                <span class="bg-tagPill text-forestDark px-2.5 py-1 rounded-full">${pet.weight}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function filterPets(criteria) {
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.classList.remove('bg-limePop', 'text-forestDark');
+        btn.classList.add('bg-forestMid', 'text-oat/85');
+      });
+      const activeBtn = document.getElementById(`btn-${criteria}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-forestMid', 'text-oat/85');
+        activeBtn.classList.add('bg-limePop', 'text-forestDark');
+      }
+
+      if (criteria === 'all') {
+        renderPets(pets);
+      } else if (criteria === 'Cat' || criteria === 'Dog') {
+        renderPets(pets.filter(p => p.type === criteria));
+      } else {
+        renderPets(pets.filter(p => p.sex === criteria));
+      }
+    }
+
+    function openModal(idx) {
+      const pet = pets[idx];
+      document.getElementById('modalImg').src = pet.img;
+      document.getElementById('modalName').textContent = `${pet.name} (${pet.enName})`;
+      document.getElementById('modalSpecies').textContent = `${pet.typeCn} · 档案 #0${idx + 1}`;
+      document.getElementById('modalTags').innerHTML = `
+        ${sexBadge(pet.sex)}
+        <span class="bg-tagPill text-forestDark px-2.5 py-1 rounded-full font-num">${pet.age}</span>
+        <span class="bg-tagPill text-forestDark px-2.5 py-1 rounded-full font-num">${pet.weight}</span>
+      `;
+      document.getElementById('modalDesc').textContent = pet.desc;
+      const modal = document.getElementById('petModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('petModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    renderPets(pets);
+  </script>
+  <script src="归巢志-空间.js"></script>
+</body>
+</html>
